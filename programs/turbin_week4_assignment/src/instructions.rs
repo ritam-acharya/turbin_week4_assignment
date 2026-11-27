@@ -11,6 +11,7 @@ pub mod create_confidential_fee_mint;
 pub mod deposit_confidential;
 pub mod apply_pending_balance;
 pub mod create_seizable_mint;
+pub mod delegate_to_program;
 
 pub use create_mint_declarative::*;
 pub use create_remittance_mint::*;
@@ -25,3 +26,4 @@ pub use create_confidential_fee_mint::*;
 pub use deposit_confidential::*;
 pub use apply_pending_balance::*;
 pub use create_seizable_mint::*;
+pub use delegate_to_program::*;
