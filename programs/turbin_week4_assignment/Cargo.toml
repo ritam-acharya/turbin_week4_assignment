@@ -14,7 +14,10 @@ default = []
 cpi = ["no-entrypoint"]
 no-entrypoint = []
 no-log-ix-name = []
-idl-build = ["anchor-lang/idl-build"]
+idl-build = [
+    "anchor-lang/idl-build",
+    "anchor-spl/idl-build",
+]
 anchor-debug = []
 custom-heap = []
 custom-panic = []
@@ -39,6 +42,7 @@ proofgen = { package = "spl-token-confidential-transfer-proof-generation", versi
 proofext = { package = "spl-token-confidential-transfer-proof-extraction", version = "0.6" }
 zkif = { package = "solana-zk-elgamal-proof-interface", version = "0.1" }
 bytemuck = "1"
+solana-compute-budget = "4"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

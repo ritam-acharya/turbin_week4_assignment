@@ -7,7 +7,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-turbin_week4_assignment = "9QfDqNsQUf7nDM7qzKtsM1r3z9Ff9Yta86JVxKgy15kb"
+turbin_week4_assignment = "FpaapicK2G64zfL738gCpVGnkHTr7gMypg923r8urZNy"
 
 [provider]
 cluster = "localnet"

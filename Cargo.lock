@@ -4744,6 +4744,7 @@ dependencies = [
  "bytemuck",
  "litesvm",
  "solana-account",
+ "solana-compute-budget",
  "solana-compute-budget-interface",
  "solana-keypair",
  "solana-message",
