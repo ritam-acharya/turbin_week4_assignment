@@ -24,8 +24,8 @@ pub struct CreateSeizableMint<'info> {
     pub system_program: Program<'info, System>,
 }
 
-impl<'info> CreateSeizableMint<'info> {
-    pub fn create_seizable_mint(_ctx: Context<CreateSeizableMint>, _decimals: u8) -> Result<()> {
-        Ok(())
-    }
+
+
+pub fn create_seizable_mint(_ctx: Context<CreateSeizableMint>, _decimals: u8) -> Result<()> {
+    Ok(())
 }

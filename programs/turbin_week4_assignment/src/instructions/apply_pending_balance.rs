@@ -21,29 +21,28 @@ pub struct ApplyPendingBalance<'info> {
 
 pub const AE_CIPHERTEXT_LEN: usize = 36;
 
-impl<'info> ApplyPendingBalance<'info> {
-    pub fn apply_pending_balance(
-        ctx: Context<ApplyPendingBalance>,
-        expected_pending_balance_credit_counter: u64,
-        new_decryptable_available_balance: [u8; AE_CIPHERTEXT_LEN],
-    ) -> Result<()> {
-        let balance = DecryptableBalance::from(new_decryptable_available_balance);
-        let ix = confidential_instruction::apply_pending_balance(
-            &ctx.accounts.token_program.key(),
-            &ctx.accounts.token_account.key(),
-            expected_pending_balance_credit_counter,
-            &balance,
-            &ctx.accounts.authority.key(),
-            &[],
-        )?;
-        invoke(
-            &ix,
-            &[
-                ctx.accounts.token_account.to_account_info(),
-                ctx.accounts.authority.to_account_info(),
-                ctx.accounts.token_program.to_account_info(),
-            ],
-        )?;
-        Ok(())
-    }
+
+pub fn apply_pending_balance(
+    ctx: Context<ApplyPendingBalance>,
+    expected_pending_balance_credit_counter: u64,
+    new_decryptable_available_balance: [u8; AE_CIPHERTEXT_LEN],
+) -> Result<()> {
+    let balance = DecryptableBalance::from(new_decryptable_available_balance);
+    let ix = confidential_instruction::apply_pending_balance(
+        &ctx.accounts.token_program.key(),
+        &ctx.accounts.token_account.key(),
+        expected_pending_balance_credit_counter,
+        &balance,
+        &ctx.accounts.authority.key(),
+        &[],
+    )?;
+    invoke(
+        &ix,
+        &[
+            ctx.accounts.token_account.to_account_info(),
+            ctx.accounts.authority.to_account_info(),
+            ctx.accounts.token_program.to_account_info(),
+        ],
+    )?;
+    Ok(())
 }

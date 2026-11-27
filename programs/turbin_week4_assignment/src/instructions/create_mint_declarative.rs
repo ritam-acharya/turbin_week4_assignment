@@ -26,11 +26,9 @@ pub struct CreateMintDeclarative<'info> {
     pub system_program: Program<'info, System>,
 }
 
-impl<'info> CreateMintDeclarative<'info> {
-    pub fn create_mint_declarative(
-        _ctx: Context<CreateMintDeclarative>,
-        _decimals: u8,
-    ) -> Result<()> {
-        Ok(())
-    }
+pub fn create_mint_declarative(
+    _ctx: Context<CreateMintDeclarative>,
+    _decimals: u8,
+) -> Result<()> {
+    Ok(())
 }

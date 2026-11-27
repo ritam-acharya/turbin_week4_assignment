@@ -21,25 +21,24 @@ pub struct ApproveConfidentialAccount<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-impl<'info> ApproveConfidentialAccount<'info> {
-    pub fn approve_confidential_account(ctx: Context<ApproveConfidentialAccount>) -> Result<()> {
-        let ix = confidential_instruction::approve_account(
-            &ctx.accounts.token_program.key(),
-            &ctx.accounts.token_account.key(),
-            &ctx.accounts.mint.key(),
-            &ctx.accounts.authority.key(),
-            &[],
-        )?;
-        invoke(
-            &ix,
-            &[
-                ctx.accounts.token_account.to_account_info(),
-                ctx.accounts.mint.to_account_info(),
-                ctx.accounts.authority.to_account_info(),
-                ctx.accounts.token_program.to_account_info(),
-            ],
-        )?;
-        
-        Ok(())
-    }
+
+pub fn approve_confidential_account(ctx: Context<ApproveConfidentialAccount>) -> Result<()> {
+    let ix = confidential_instruction::approve_account(
+        &ctx.accounts.token_program.key(),
+        &ctx.accounts.token_account.key(),
+        &ctx.accounts.mint.key(),
+        &ctx.accounts.authority.key(),
+        &[],
+    )?;
+    invoke(
+        &ix,
+        &[
+            ctx.accounts.token_account.to_account_info(),
+            ctx.accounts.mint.to_account_info(),
+            ctx.accounts.authority.to_account_info(),
+            ctx.accounts.token_program.to_account_info(),
+        ],
+    )?;
+    
+    Ok(())
 }

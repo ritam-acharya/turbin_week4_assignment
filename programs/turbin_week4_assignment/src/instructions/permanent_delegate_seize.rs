@@ -23,25 +23,24 @@ pub struct PermanentDelegateSeize<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-impl<'info> PermanentDelegateSeize<'info> {
-    pub fn permanent_delegate_seize(
-        ctx: Context<PermanentDelegateSeize>,
-        amount: u64,
-        decimals: u8,
-    ) -> Result<()> {
-        transfer_checked(
-            CpiContext::new(
-                ctx.accounts.token_program.key(),
-                TransferChecked {
-                    from: ctx.accounts.source.to_account_info(),
-                    mint: ctx.accounts.mint.to_account_info(),
-                    to: ctx.accounts.destination.to_account_info(),
-                    authority: ctx.accounts.permanent_delegate.to_account_info(),
-                },
-            ),
-            amount,
-            decimals,
-        )?;
-        Ok(())
-    }
+
+pub fn permanent_delegate_seize(
+    ctx: Context<PermanentDelegateSeize>,
+    amount: u64,
+    decimals: u8,
+) -> Result<()> {
+    transfer_checked(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            TransferChecked {
+                from: ctx.accounts.source.to_account_info(),
+                mint: ctx.accounts.mint.to_account_info(),
+                to: ctx.accounts.destination.to_account_info(),
+                authority: ctx.accounts.permanent_delegate.to_account_info(),
+            },
+        ),
+        amount,
+        decimals,
+    )?;
+    Ok(())
 }

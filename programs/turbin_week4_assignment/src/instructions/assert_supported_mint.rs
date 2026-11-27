@@ -29,28 +29,27 @@ const SUPPORTED_EXTENSIONS: &[ExtensionType] = &[
     ExtensionType::ConfidentialTransferMint,
 ];
 
-impl<'info> AssertSupportedMint<'info> {
-    pub fn assert_supported_mint(ctx: Context<AssertSupportedMint>) -> Result<()> {
-        let account_info = ctx.accounts.mint.to_account_info();
-        let data = account_info.try_borrow_data()?;
-        let state = StateWithExtensions::<MintState>::unpack(&data)?;
 
-        for extension in state.get_extension_types()? {
-            require!(
-                SUPPORTED_EXTENSIONS.contains(&extension),
-                ErrorCode::UnsupportedExtension
-            );
-        }
+pub fn assert_supported_mint(ctx: Context<AssertSupportedMint>) -> Result<()> {
+    let account_info = ctx.accounts.mint.to_account_info();
+    let data = account_info.try_borrow_data()?;
+    let state = StateWithExtensions::<MintState>::unpack(&data)?;
 
-        match state.get_extension::<TransferFeeConfig>() {
-            Ok(config) => u16::from(
-                config
-                    .get_epoch_fee(Clock::get()?.epoch)
-                    .transfer_fee_basis_points,
-            ),
-            Err(_) => 0,
-        };
-
-        Ok(())
+    for extension in state.get_extension_types()? {
+        require!(
+            SUPPORTED_EXTENSIONS.contains(&extension),
+            ErrorCode::UnsupportedExtension
+        );
     }
+
+    match state.get_extension::<TransferFeeConfig>() {
+        Ok(config) => u16::from(
+            config
+                .get_epoch_fee(Clock::get()?.epoch)
+                .transfer_fee_basis_points,
+        ),
+        Err(_) => 0,
+    };
+
+    Ok(())
 }

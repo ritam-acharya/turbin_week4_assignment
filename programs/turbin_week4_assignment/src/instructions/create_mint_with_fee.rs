@@ -26,71 +26,70 @@ pub struct CreateMintWithFee<'info> {
     pub system_program: Program<'info, System>,
 }
 
-impl<'info> CreateMintWithFee<'info> {
-    pub fn create_mint_with_fee(
-        ctx: Context<CreateMintWithFee>,
-        decimals: u8,
-        basis_points: u16,
-        maximum_fee: u64,
-    ) -> Result<()> {
-        let extensions = [
-            ExtensionType::MintCloseAuthority,
-            ExtensionType::TransferFeeConfig,
-        ];
 
-        let space = ExtensionType::try_calculate_account_len::<MintState>(&extensions)?;
-        let lamports = Rent::get()?.minimum_balance(space);
+pub fn create_mint_with_fee(
+    ctx: Context<CreateMintWithFee>,
+    decimals: u8,
+    basis_points: u16,
+    maximum_fee: u64,
+) -> Result<()> {
+    let extensions = [
+        ExtensionType::MintCloseAuthority,
+        ExtensionType::TransferFeeConfig,
+    ];
 
-        anchor_lang::system_program::create_account(
-            CpiContext::new(
-                ctx.accounts.system_program.key(),
-                anchor_lang::system_program::CreateAccount {
-                    from: ctx.accounts.payer.to_account_info(),
-                    to: ctx.accounts.mint.to_account_info(),
-                },
-            ),
-            lamports,
-            space as u64,
-            &ctx.accounts.token_program.key(),
-        )?;
+    let space = ExtensionType::try_calculate_account_len::<MintState>(&extensions)?;
+    let lamports = Rent::get()?.minimum_balance(space);
 
-        mint_close_authority_initialize(
-            CpiContext::new(
-                ctx.accounts.token_program.key(),
-                MintCloseAuthorityInitialize {
-                    token_program_id: ctx.accounts.token_program.to_account_info(),
-                    mint: ctx.accounts.mint.to_account_info(),
-                },
-            ),
-            Some(&ctx.accounts.payer.key()),
-        )?;
+    anchor_lang::system_program::create_account(
+        CpiContext::new(
+            ctx.accounts.system_program.key(),
+            anchor_lang::system_program::CreateAccount {
+                from: ctx.accounts.payer.to_account_info(),
+                to: ctx.accounts.mint.to_account_info(),
+            },
+        ),
+        lamports,
+        space as u64,
+        &ctx.accounts.token_program.key(),
+    )?;
 
-        transfer_fee_initialize(
-            CpiContext::new(
-                ctx.accounts.token_program.key(),
-                TransferFeeInitialize {
-                    token_program_id: ctx.accounts.token_program.to_account_info(),
-                    mint: ctx.accounts.mint.to_account_info(),
-                },
-            ),
-            Some(&ctx.accounts.payer.key()),
-            Some(&ctx.accounts.payer.key()),
-            basis_points,
-            maximum_fee,
-        )?;
+    mint_close_authority_initialize(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            MintCloseAuthorityInitialize {
+                token_program_id: ctx.accounts.token_program.to_account_info(),
+                mint: ctx.accounts.mint.to_account_info(),
+            },
+        ),
+        Some(&ctx.accounts.payer.key()),
+    )?;
 
-        initialize_mint2(
-            CpiContext::new(
-                ctx.accounts.token_program.key(),
-                InitializeMint2 {
-                    mint: ctx.accounts.mint.to_account_info(),
-                },
-            ),
-            decimals,
-            &ctx.accounts.payer.key(),
-            None,
-        )?;
-        
-        Ok(())
-    }
+    transfer_fee_initialize(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            TransferFeeInitialize {
+                token_program_id: ctx.accounts.token_program.to_account_info(),
+                mint: ctx.accounts.mint.to_account_info(),
+            },
+        ),
+        Some(&ctx.accounts.payer.key()),
+        Some(&ctx.accounts.payer.key()),
+        basis_points,
+        maximum_fee,
+    )?;
+
+    initialize_mint2(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            InitializeMint2 {
+                mint: ctx.accounts.mint.to_account_info(),
+            },
+        ),
+        decimals,
+        &ctx.accounts.payer.key(),
+        None,
+    )?;
+    
+    Ok(())
 }

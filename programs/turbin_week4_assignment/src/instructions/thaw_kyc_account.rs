@@ -22,26 +22,25 @@ pub struct ThawKycAccount<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-impl<'info> ThawKycAccount<'info> {
-    pub fn thaw_kyc_account(ctx: Context<ThawKycAccount>) -> Result<()> {
-        thaw_account(CpiContext::new(
-            ctx.accounts.token_program.key(),
-            ThawAccount {
-                account: ctx.accounts.token_account.to_account_info(),
-                mint: ctx.accounts.mint.to_account_info(),
-                authority: ctx.accounts.freeze_authority.to_account_info(),
-            },
-        ))?;
 
-        // Verify thawed state via StateWithExtensions
-        let acct_info = ctx.accounts.token_account.to_account_info();
-        let acct_data = acct_info.try_borrow_data()?;
-        let acct_state = StateWithExtensions::<TokenAccountState>::unpack(&acct_data)?;
-        require!(
-            acct_state.base.state == AccountState::Initialized,
-            ErrorCode::AccountStillFrozen
-        );
+pub fn thaw_kyc_account(ctx: Context<ThawKycAccount>) -> Result<()> {
+    thaw_account(CpiContext::new(
+        ctx.accounts.token_program.key(),
+        ThawAccount {
+            account: ctx.accounts.token_account.to_account_info(),
+            mint: ctx.accounts.mint.to_account_info(),
+            authority: ctx.accounts.freeze_authority.to_account_info(),
+        },
+    ))?;
 
-        Ok(())
-    }
+    // Verify thawed state via StateWithExtensions
+    let acct_info = ctx.accounts.token_account.to_account_info();
+    let acct_data = acct_info.try_borrow_data()?;
+    let acct_state = StateWithExtensions::<TokenAccountState>::unpack(&acct_data)?;
+    require!(
+        acct_state.base.state == AccountState::Initialized,
+        ErrorCode::AccountStillFrozen
+    );
+
+    Ok(())
 }

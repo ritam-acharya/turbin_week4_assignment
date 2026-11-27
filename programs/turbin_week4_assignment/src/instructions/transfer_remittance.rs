@@ -27,36 +27,35 @@ pub struct TransferRemittance<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-impl<'info> TransferRemittance<'info> {
-    pub fn transfer_remittance(ctx: Context<TransferRemittance>, amount: u64) -> Result<()> {
-        let mint_info = ctx.accounts.mint.to_account_info();
-        let mint_data = mint_info.try_borrow_data()?;
-        let mint_state = StateWithExtensions::<MintState>::unpack(&mint_data)?;
 
-        let decimals = mint_state.base.decimals;
-        let fee_config = mint_state.get_extension::<TransferFeeConfig>()?;
-        let current_epoch = Clock::get()?.epoch;
-        let expected_fee = fee_config
-            .calculate_epoch_fee(current_epoch, amount)
-            .ok_or(ErrorCode::FeeCalculationOverflow)?;
-        drop(mint_data);
+pub fn transfer_remittance(ctx: Context<TransferRemittance>, amount: u64) -> Result<()> {
+    let mint_info = ctx.accounts.mint.to_account_info();
+    let mint_data = mint_info.try_borrow_data()?;
+    let mint_state = StateWithExtensions::<MintState>::unpack(&mint_data)?;
 
-        transfer_checked_with_fee(
-            CpiContext::new(
-                ctx.accounts.token_program.key(),
-                TransferCheckedWithFee {
-                    token_program_id: ctx.accounts.token_program.to_account_info(),
-                    source: ctx.accounts.source.to_account_info(),
-                    mint: mint_info,
-                    destination: ctx.accounts.destination.to_account_info(),
-                    authority: ctx.accounts.authority.to_account_info(),
-                },
-            ),
-            amount,
-            decimals,
-            expected_fee,
-        )?;
-        
-        Ok(())
-    }
+    let decimals = mint_state.base.decimals;
+    let fee_config = mint_state.get_extension::<TransferFeeConfig>()?;
+    let current_epoch = Clock::get()?.epoch;
+    let expected_fee = fee_config
+        .calculate_epoch_fee(current_epoch, amount)
+        .ok_or(ErrorCode::FeeCalculationOverflow)?;
+    drop(mint_data);
+
+    transfer_checked_with_fee(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            TransferCheckedWithFee {
+                token_program_id: ctx.accounts.token_program.to_account_info(),
+                source: ctx.accounts.source.to_account_info(),
+                mint: mint_info,
+                destination: ctx.accounts.destination.to_account_info(),
+                authority: ctx.accounts.authority.to_account_info(),
+            },
+        ),
+        amount,
+        decimals,
+        expected_fee,
+    )?;
+    
+    Ok(())
 }

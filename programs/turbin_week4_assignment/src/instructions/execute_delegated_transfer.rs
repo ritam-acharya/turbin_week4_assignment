@@ -26,30 +26,29 @@ pub struct ExecuteDelegatedTransfer<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-impl<'info> ExecuteDelegatedTransfer<'info> {
-    pub fn execute_delegated_transfer(
-        ctx: Context<ExecuteDelegatedTransfer>,
-        amount: u64,
-    ) -> Result<()> {
-        let mint_info = ctx.accounts.mint.to_account_info();
-        let mint_data = mint_info.try_borrow_data()?;
-        let mint_state = StateWithExtensions::<MintState>::unpack(&mint_data)?;
-        let decimals = mint_state.base.decimals;
-        drop(mint_data);
 
-        transfer_checked(
-            CpiContext::new(
-                ctx.accounts.token_program.key(),
-                TransferChecked {
-                    from: ctx.accounts.source.to_account_info(),
-                    mint: mint_info,
-                    to: ctx.accounts.destination.to_account_info(),
-                    authority: ctx.accounts.delegate.to_account_info(),
-                },
-            ),
-            amount,
-            decimals,
-        )?;
-        Ok(())
-    }
+pub fn execute_delegated_transfer(
+    ctx: Context<ExecuteDelegatedTransfer>,
+    amount: u64,
+) -> Result<()> {
+    let mint_info = ctx.accounts.mint.to_account_info();
+    let mint_data = mint_info.try_borrow_data()?;
+    let mint_state = StateWithExtensions::<MintState>::unpack(&mint_data)?;
+    let decimals = mint_state.base.decimals;
+    drop(mint_data);
+
+    transfer_checked(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            TransferChecked {
+                from: ctx.accounts.source.to_account_info(),
+                mint: mint_info,
+                to: ctx.accounts.destination.to_account_info(),
+                authority: ctx.accounts.delegate.to_account_info(),
+            },
+        ),
+        amount,
+        decimals,
+    )?;
+    Ok(())
 }

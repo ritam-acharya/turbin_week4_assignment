@@ -24,57 +24,56 @@ pub struct CreateConfidentialMint<'info> {
     pub system_program: Program<'info, System>,
 }
 
-impl<'info> CreateConfidentialMint<'info> {
-    pub fn create_confidential_mint(
-        ctx: Context<CreateConfidentialMint>,
-        decimals: u8,
-        auto_approve_new_accounts: bool,
-    ) -> Result<()> {
-        let space = ExtensionType::try_calculate_account_len::<MintState>(&[
-            ExtensionType::ConfidentialTransferMint,
-        ])?;
-        let lamports = Rent::get()?.minimum_balance(space);
 
-        anchor_lang::system_program::create_account(
-            CpiContext::new(
-                ctx.accounts.system_program.key(),
-                anchor_lang::system_program::CreateAccount {
-                    from: ctx.accounts.payer.to_account_info(),
-                    to: ctx.accounts.mint.to_account_info(),
-                },
-            ),
-            lamports,
-            space as u64,
-            &ctx.accounts.token_program.key(),
-        )?;
+pub fn create_confidential_mint(
+    ctx: Context<CreateConfidentialMint>,
+    decimals: u8,
+    auto_approve_new_accounts: bool,
+) -> Result<()> {
+    let space = ExtensionType::try_calculate_account_len::<MintState>(&[
+        ExtensionType::ConfidentialTransferMint,
+    ])?;
+    let lamports = Rent::get()?.minimum_balance(space);
 
-        let ix = confidential_instruction::initialize_mint(
-            &ctx.accounts.token_program.key(),
-            &ctx.accounts.mint.key(),
-            Some(ctx.accounts.payer.key()),
-            auto_approve_new_accounts,
-            None,
-        )?;
-        invoke(
-            &ix,
-            &[
-                ctx.accounts.mint.to_account_info(),
-                ctx.accounts.token_program.to_account_info(),
-            ],
-        )?;
+    anchor_lang::system_program::create_account(
+        CpiContext::new(
+            ctx.accounts.system_program.key(),
+            anchor_lang::system_program::CreateAccount {
+                from: ctx.accounts.payer.to_account_info(),
+                to: ctx.accounts.mint.to_account_info(),
+            },
+        ),
+        lamports,
+        space as u64,
+        &ctx.accounts.token_program.key(),
+    )?;
 
-        initialize_mint2(
-            CpiContext::new(
-                ctx.accounts.token_program.key(),
-                InitializeMint2 {
-                    mint: ctx.accounts.mint.to_account_info(),
-                },
-            ),
-            decimals,
-            &ctx.accounts.payer.key(),
-            None,
-        )?;
-        
-        Ok(())
-    }
+    let ix = confidential_instruction::initialize_mint(
+        &ctx.accounts.token_program.key(),
+        &ctx.accounts.mint.key(),
+        Some(ctx.accounts.payer.key()),
+        auto_approve_new_accounts,
+        None,
+    )?;
+    invoke(
+        &ix,
+        &[
+            ctx.accounts.mint.to_account_info(),
+            ctx.accounts.token_program.to_account_info(),
+        ],
+    )?;
+
+    initialize_mint2(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            InitializeMint2 {
+                mint: ctx.accounts.mint.to_account_info(),
+            },
+        ),
+        decimals,
+        &ctx.accounts.payer.key(),
+        None,
+    )?;
+    
+    Ok(())
 }

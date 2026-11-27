@@ -23,30 +23,29 @@ pub struct DepositConfidential<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-impl<'info> DepositConfidential<'info> {
-    pub fn deposit_confidential(
-        ctx: Context<DepositConfidential>,
-        amount: u64,
-        decimals: u8,
-    ) -> Result<()> {
-        let ix = confidential_instruction::deposit(
-            &ctx.accounts.token_program.key(),
-            &ctx.accounts.token_account.key(),
-            &ctx.accounts.mint.key(),
-            amount,
-            decimals,
-            &ctx.accounts.authority.key(),
-            &[],
-        )?;
-        invoke(
-            &ix,
-            &[
-                ctx.accounts.token_account.to_account_info(),
-                ctx.accounts.mint.to_account_info(),
-                ctx.accounts.authority.to_account_info(),
-                ctx.accounts.token_program.to_account_info(),
-            ],
-        )?;
-        Ok(())
-    }
+
+pub fn deposit_confidential(
+    ctx: Context<DepositConfidential>,
+    amount: u64,
+    decimals: u8,
+) -> Result<()> {
+    let ix = confidential_instruction::deposit(
+        &ctx.accounts.token_program.key(),
+        &ctx.accounts.token_account.key(),
+        &ctx.accounts.mint.key(),
+        amount,
+        decimals,
+        &ctx.accounts.authority.key(),
+        &[],
+    )?;
+    invoke(
+        &ix,
+        &[
+            ctx.accounts.token_account.to_account_info(),
+            ctx.accounts.mint.to_account_info(),
+            ctx.accounts.authority.to_account_info(),
+            ctx.accounts.token_program.to_account_info(),
+        ],
+    )?;
+    Ok(())
 }

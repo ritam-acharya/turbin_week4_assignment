@@ -16,19 +16,18 @@ pub struct DelegateToProgram<'info> {
     pub token_program: Interface<'info, TokenInterface>,
 }
 
-impl<'info> DelegateToProgram<'info> {
-    pub fn delegate_to_program(ctx: Context<DelegateToProgram>, amount: u64) -> Result<()> {
-        approve(
-            CpiContext::new(
-                ctx.accounts.token_program.key(),
-                Approve {
-                    to: ctx.accounts.token_account.to_account_info(),
-                    delegate: ctx.accounts.delegate.to_account_info(),
-                    authority: ctx.accounts.owner.to_account_info(),
-                },
-            ),
-            amount,
-        )?;
-        Ok(())
-    }
+
+pub fn delegate_to_program(ctx: Context<DelegateToProgram>, amount: u64) -> Result<()> {
+    approve(
+        CpiContext::new(
+            ctx.accounts.token_program.key(),
+            Approve {
+                to: ctx.accounts.token_account.to_account_info(),
+                delegate: ctx.accounts.delegate.to_account_info(),
+                authority: ctx.accounts.owner.to_account_info(),
+            },
+        ),
+        amount,
+    )?;
+    Ok(())
 }
