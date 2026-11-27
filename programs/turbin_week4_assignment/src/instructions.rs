@@ -1,5 +1,7 @@
 pub mod create_mint_declarative;
 pub mod create_remittance_mint;
+pub mod transfer_remittance;
 
 pub use create_mint_declarative::*;
 pub use create_remittance_mint::*;
+pub use transfer_remittance::*;
