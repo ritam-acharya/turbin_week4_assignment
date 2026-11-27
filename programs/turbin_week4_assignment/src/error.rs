@@ -2,8 +2,10 @@ use anchor_lang::prelude::*;
 
 #[error_code]
 pub enum ErrorCode {
-    #[msg("Only the counter authority can update this counter")]
-    Unauthorized,
-    #[msg("Counter has reached the maximum value")]
-    CounterOverflow,
+    #[msg("mint carries an extension this program has not been written to handle")]
+    UnsupportedExtension,
+    #[msg("fee calculation overflow")]
+    FeeCalculationOverflow,
+    #[msg("token account is still frozen")]
+    AccountStillFrozen,
 }
